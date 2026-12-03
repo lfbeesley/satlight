@@ -1,0 +1,111 @@
+% -------------------------------------------------------------------
+% AI1 CONSTELLATION GEOMETRY (before the brightness modelling)
+% Include with \input{ai1_constellation_section} after the shell table.
+% Numbers from AI1/overhead_counts.py, AI1/polar_and_dwell.py and
+% AI1/plot_polar_winter_geometry.py.
+% -------------------------------------------------------------------
+\section{The AI1 constellation seen from the ground}
+\label{sec:constellation}
+
+Before modelling the brightness of a single spacecraft we establish how many AI1 satellites an observer can see, when they are illuminated, and how quickly they cross the sky. These quantities depend only on the orbital architecture and the Earth's shadow, so they hold whatever the reflectance of the final design.
+
+\subsection{Method}
+\label{sec:constellation_method}
+
+We take the six groups of Table~\ref{tab:ai1_shells} and space the shells of each group evenly across its filed altitude band, and across 26--32$^\circ$ in inclination for Group~1. All orbits are circular. The filed table sums to 1\,198\,120 satellites, which exceeds the authorised ceiling of $10^6$, so we scale the number of satellites per plane in every group by the same factor and round down, leaving the shells, planes and inclinations as filed. Each group is reduced to 83.5 per cent of its filed number, and the constellation totals 998\,236 satellites.
+
+The low-inclination groups have 30 planes per shell, and their nodes precess relative to the Sun under $J_2$. Over a season every node position relative to the Sun is therefore occupied, and we treat each shell as uniform in right ascension of the ascending node and in argument of latitude. This is the long-term average density, and the 30 discrete planes of a real shell would make the instantaneous count fluctuate about it. The Sun-synchronous groups have two planes per shell, and the filing does not give their local time of the ascending node (LTAN). We assume dawn--dusk planes at LTAN 06:00 and 18:00, which keeps the arrays in near-continuous sunlight and so suits a solar-powered data centre. Each such plane holds 4\,000 to 5\,000 satellites, about 10\,km apart along track, and we treat it as a continuous ring. % TODO: replace with the LTANs if SpaceX states them; repeat with a non-dawn-dusk LTAN as a sensitivity case.
+
+A satellite is counted as visible when it is above a given elevation at the site and as sunlit when it lies outside a cylindrical Earth shadow of radius $R_\oplus$, neglecting the penumbra and atmospheric refraction. We use 30$^\circ$ elevation, an airmass of two, as the main threshold. The site frame is computed from Greenwich mean sidereal time and the Sun's position from the DE421 ephemeris. Sampling the shells numerically introduces a noise of about 3 per cent in the counts.
+
+\subsection{Number of satellites above major observatories}
+\label{sec:constellation_counts}
+
+Fig.~\ref{fig:ai1_latitude} shows the daily mean number of satellites above 30$^\circ$ elevation per $10^5$ satellites in each group, as a function of site latitude. The low-inclination groups produce a sharp peak at latitudes of about $\pm$23--25$^\circ$ and vanish poleward of about $\pm$40$^\circ$. The Sun-synchronous groups give a nearly flat density at low latitude that rises towards the poles, where all their planes converge. For comparison, Fig.~\ref{fig:ai1_latitude} also shows a single shell at 550\,km and 53$^\circ$, typical of the Starlink shells now in operation. Per satellite, Group~1 places 2.2 to 2.7 times as many satellites above 30$^\circ$ as the 53$^\circ$ shell over the observatories between latitudes of 19 and 29$^\circ$, with the largest ratio at Paranal (Table~\ref{tab:ai1_sites}). The ratio falls to between 1.4 and 1.8 at the observatories near 30--32$^\circ$, which lie close to the edge of the 26--32$^\circ$ band.
+
+\begin{figure}
+\centering
+\includegraphics[width=\columnwidth]{ai1_overhead_vs_latitude.pdf}
+\caption{Daily mean number of satellites above 30$^\circ$ elevation per $10^5$ satellites in each AI1 group, against site latitude. Solid lines are the low-inclination groups and dashed lines the Sun-synchronous groups. The dotted line is a reference shell at 550\,km and 53$^\circ$. Vertical lines mark the observatories of Table~\ref{tab:ai1_sites}.}
+\label{fig:ai1_latitude}
+\end{figure}
+
+At full deployment the daily mean number above the horizon is between 50\,000 and 60\,000 at the major observatories, and between 8\,000 and 11\,000 above 30$^\circ$ (Table~\ref{tab:ai1_sites}). Paranal has the most, with 10\,800 above 30$^\circ$. Because every count scales linearly with the number of satellites in a group, the corresponding value for any partial deployment follows directly from the group contributions. If each group is half deployed, as required by the six-year milestone of the FCC rules, every number halves. % TODO: confirm the milestone rule (47 CFR 25.164(b)) and whether SpaceX has sought a waiver for this system.
+
+\begin{table*}
+\centering
+\caption{AI1 satellites seen from each site at full deployment ($10^6$). $R_{53}$ is the ratio, per satellite, of the daily mean number above 30$^\circ$ from Group~1 to that from a shell at 550\,km and 53$^\circ$. The next two columns are daily means. The next three give the number sunlit above 30$^\circ$ when the Sun sets through $-18^\circ$ in the evening, at the March equinox and the June and December solstices of 2027. The last three are over all astronomically dark time in 2027 (Sun below $-18^\circ$), and give the dark hours per year, the mean number sunlit above 30$^\circ$, and the fraction of dark time in which at least 100 are sunlit above 30$^\circ$. A dash marks a date without astronomical night.}
+\label{tab:ai1_sites}
+\begin{tabular}{lrrrrrrrrrr}
+\hline
+ & & & \multicolumn{2}{c}{Daily mean} & \multicolumn{3}{c}{Sunlit $>30^\circ$, end of twilight} & \multicolumn{3}{c}{Astronomically dark time} \\
+Site & Lat. ($^\circ$) & $R_{53}$ & $>0^\circ$ & $>30^\circ$ & Mar & Jun & Dec & Hours & Mean & $f_{\geq100}$ \\
+\hline
+Maunakea & $+19.8$ & 2.4 & 60\,200 & 9\,700 & 7\,000 & 7\,000 & 13\,600 & 3\,378 & 1\,270 & 0.37 \\
+La Palma & $+28.8$ & 2.2 & 55\,900 & 9\,800 & 7\,000 & 6\,900 & 19\,500 & 3\,284 & 1\,450 & 0.40 \\
+Kitt Peak & $+32.0$ & 1.4 & 54\,100 & 8\,300 & 5\,300 & 5\,300 & 20\,400 & 3\,244 & 1\,300 & 0.39 \\
+Calar Alto & $+37.2$ & 0.1 & 50\,800 & 5\,100 & 2\,800 & 1\,900 & 19\,400 & 3\,138 & 930 & 0.32 \\
+Paranal & $-24.6$ & 2.7 & 58\,000 & 10\,800 & 8\,000 & 19\,000 & 8\,000 & 3\,365 & 1\,560 & 0.39 \\
+Cerro Pach\'on & $-30.2$ & 1.8 & 55\,000 & 9\,200 & 6\,200 & 20\,400 & 6\,200 & 3\,291 & 1\,370 & 0.39 \\
+Siding Spring & $-31.3$ & 1.5 & 54\,400 & 8\,700 & 5\,700 & 20\,100 & 5\,700 & 3\,283 & 1\,360 & 0.39 \\
+Mt John & $-44.0$ & 0 & 46\,300 & 3\,400 & 600 & 20\,200 & 0 & 3\,003 & 1\,050 & 0.12 \\
+-- & $+52.0$ & 0 & 42\,900 & 4\,000 & 3\,100 & -- & 19\,200 & 2\,492 & 1\,860 & 0.21 \\
+-- & $+60.0$ & 0 & 44\,700 & 5\,000 & 3\,900 & -- & 15\,100 & 2\,157 & 2\,890 & 0.36 \\
+Summit, Greenland & $+72.6$ & 0 & & & & & & 1\,750 & 6\,200 & 0.88 \\
+Svalbard (KHO) & $+78.2$ & 0 & & & & & & 1\,604 & 7\,160 & 0.80 \\
+Eureka (PEARL) & $+80.0$ & 0 & & & & & & 1\,575 & 6\,980 & 0.77 \\
+Dome C & $-75.1$ & 0 & & & & & & 1\,791 & 7\,000 & 0.86 \\
+Dome A & $-80.4$ & 0 & & & & & & 1\,674 & 6\,930 & 0.76 \\
+South Pole & $-90.0$ & 0 & & & & & & 2\,016 & 8\,510 & 1.00 \\
+\hline
+\end{tabular}
+\end{table*}
+
+\subsection{Illumination through the night}
+\label{sec:constellation_night}
+
+What matters for astronomy is the number of satellites that are both above the observer and sunlit while the sky is dark. Fig.~\ref{fig:ai1_night} shows this number through the night at each site. At mid-latitudes it is largest at the end of twilight and falls to zero within about three hours after sunset, and no AI1 satellite is sunlit above 30$^\circ$ at local midnight at any of these sites on any of the dates considered. A satellite at the zenith at 1002\,km, the top of Group~6, enters the Earth's shadow once the Sun is about 30$^\circ$ below the horizon, so the constellation is a twilight problem at mid-latitudes, as for the existing constellations.
+
+\begin{figure*}
+\centering
+\includegraphics[width=\textwidth]{ai1_overhead_sunlit_night.pdf}
+\caption{Number of AI1 satellites sunlit and above 30$^\circ$ elevation against local mean solar time, at full deployment, at the March equinox and the June and December solstices of 2027. Solid lines are the whole constellation and dashed lines the Sun-synchronous groups alone. Thin lines are drawn while the Sun is between $-12^\circ$ and $-18^\circ$, and thick lines once it is below $-18^\circ$.}
+\label{fig:ai1_night}
+\end{figure*}
+
+The Sun-synchronous groups introduce a strong seasonal asymmetry. In local winter between 13\,600 and 20\,400 satellites are sunlit above 30$^\circ$ at the end of evening astronomical twilight, and the Sun-synchronous groups contribute most of them. In local summer they contribute almost none, and at the observatories between latitudes of 19 and 32$^\circ$ the count falls to the 5\,000 to 8\,000 supplied by the low-inclination groups. A dawn--dusk plane passes over a site near the local times of sunrise and sunset at the equinoxes. In winter twilight ends early in the evening, while the site is still close to the plane, and in summer it ends late, when the site has rotated away from it. Over all astronomically dark time in a year, at least 100 satellites are sunlit above 30$^\circ$ for 32 to 40 per cent of the time at the major low-latitude observatories (Table~\ref{tab:ai1_sites}).
+
+\subsection{High-latitude and polar sites}
+\label{sec:constellation_polar}
+
+Sites poleward of about 60$^\circ$ see no satellites above 30$^\circ$ from the 53$^\circ$ shells that dominate current constellations (Fig.~\ref{fig:ai1_latitude}), and the darkest of them, the Antarctic plateau stations, are valued for their long winter nights. The AI1 Sun-synchronous groups reverse this. At the South Pole at least 100 satellites are sunlit above 30$^\circ$ for the whole of the astronomically dark year, with a mean of 8\,500. At the other five sites above 72$^\circ$ in Table~\ref{tab:ai1_sites} the corresponding fraction is 0.76 to 0.88, with means of 6\,200 to 7\,200. Fig.~\ref{fig:ai1_polar_year} shows the count through the year as a function of local solar time. At each of these five sites the only dark windows free of illuminated satellites occur within a few weeks of midwinter, between about 18:00 and 06:00 local solar time. The South Pole has no such window, and about 6\,000 satellites remain sunlit above 30$^\circ$ at midwinter. % TODO: most polar facilities are mm/sub-mm or infrared; say which optical programmes (e.g. AST3, KDUST) would be affected.
+
+\begin{figure*}
+\centering
+\includegraphics[width=\textwidth]{ai1_polar_year_map.pdf}
+\caption{Number of AI1 satellites sunlit and above 30$^\circ$ elevation through 2027, against day of year and local solar time, at full deployment. Regions where the Sun is above $-12^\circ$ are left blank, and the grey contour marks a solar altitude of $-18^\circ$.}
+\label{fig:ai1_polar_year}
+\end{figure*}
+
+Fig.~\ref{fig:ai1_polar_geometry} shows the cause. At midwinter the Sun at the South Pole is never more than 23.4$^\circ$ below the horizon, so the Earth's shadow extends only $R_\oplus(\sec 23.4^\circ - 1) = 574$\,km above the observer. Over the pole the two dawn--dusk planes of each group are tilted by $i - 90^\circ$, between 7.2 and 9.4$^\circ$, from the polar axis, one towards the Sun and one away. The plane tilted towards the Sun is sunlit above about 200 to 265\,km, so every Sun-synchronous satellite crossing the polar cap in that plane is illuminated. The plane tilted away would need to be above 1\,030 to 1\,210\,km and lies in shadow. From the South Pole the illuminated Group~4 and Group~6 satellites pass at 37 and 36$^\circ$ elevation, and Group~2 at 29$^\circ$, just below our threshold. The polar results are therefore sensitive to the elevation limit, and a telescope that observes down to 20$^\circ$ would also see Group~2. They are also specific to dawn--dusk planes, and a different choice of LTAN would change which side of the pole is illuminated.
+
+\begin{figure*}
+\centering
+\includegraphics[width=\textwidth]{ai1_fig_polar_winter_geometry.pdf}
+\caption{Geometry of the dawn--dusk planes at the June solstice, drawn to scale in the plane containing the Sun and the Earth's axis. (a) The whole Earth, with the Earth's shadow, the two Group~6 planes seen edge-on and Paranal at local midnight. (b) The South Pole. The Earth's shadow reaches 574\,km above the pole. Satellites of each Sun-synchronous group at their southernmost point are shown filled when sunlit and open when in shadow. Dotted lines mark 30$^\circ$ elevation.}
+\label{fig:ai1_polar_geometry}
+\end{figure*}
+
+\subsection{Angular rate and dwell time}
+\label{sec:constellation_dwell}
+
+Higher satellites cross the sky more slowly. At the zenith the angular rate is $v/h$, where $v$ is the orbital speed and $h$ the altitude, and it falls from 0.79$^\circ$\,s$^{-1}$ at 550\,km to 0.61$^\circ$\,s$^{-1}$ at 702\,km and 0.43$^\circ$\,s$^{-1}$ at 985\,km. The time a trail takes to cross one arcsecond rises correspondingly from 0.35 to 0.45 and 0.65\,ms, and the longest pass above 30$^\circ$ lasts 227, 287 and 398\,s (Fig.~\ref{fig:ai1_dwell}). Taking all satellites above 30$^\circ$ at Paranal, and including the rotation of the observer, the median crossing time per arcsecond is 1.0\,ms for Groups 5 and 6 and 0.74\,ms for Group~3, against 0.53\,ms for the 550\,km, 53$^\circ$ reference shell.
+
+\begin{figure}
+\centering
+\includegraphics[width=\columnwidth]{ai1_dwell.pdf}
+\caption{Time taken to cross one arcsecond at the zenith (solid, left axis) and duration of a zenith pass above 30$^\circ$ elevation (dashed, right axis) against orbital altitude. Shaded bands are the AI1 groups and the dotted line marks 550\,km.}
+\label{fig:ai1_dwell}
+\end{figure}
+
+The slower motion offsets part of the benefit of a higher orbit. For a satellite of fixed size and reflectance at the zenith, the flux falls as $h^{-2}$, so moving it from 550 to 985\,km makes it 1.27\,mag fainter as a point source. The peak signal of its trail in a pixel scales as the flux multiplied by the crossing time, and so as $(hv)^{-1}$, and the trail becomes only 0.60\,mag fainter. For a large telescope the trail is also broadened by defocus, by an angle of about $D/h$ for an aperture $D$, which for the 8.4\,m Rubin primary falls from 3.2 to 1.8\,arcsec over the same change in altitude. Where defocus dominates the width of the trail, its peak surface brightness scales as $v^{-1}$ and is nearly independent of altitude. A higher shell therefore leaves trail brightness in large telescopes almost unchanged while increasing both the number of satellites above the horizon and the time each one spends in the field. % TODO: check the defocus treatment against Tyson et al. (2020) before citing it; the obscured pupil makes the defocused profile an annulus.
