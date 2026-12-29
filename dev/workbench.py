@@ -72,6 +72,70 @@ def parallax_correction(vertex):
     return display_vector
 
 
+def read_config(): #read the cofig file into variables
+    global component_settings
+    global type_settings
+    global component_type
+    global component_list
+    global component_menu
+    global component_number
+
+    #reset config variables
+    type_settings = []
+    component_settings = []
+    component_type = []
+    component_list = []
+
+    #open config file
+    input_filepath = path_in.get()
+    input_name = name_in.get()
+    config_name = input_filepath + "\\" + input_name + "_config.txt"
+
+    with open(config_name) as file:
+        lines = file.readlines()
+        for i in range(len(lines)):
+            line = lines[i]
+
+            if "ts " in line: #setting containing information about the shape
+                splitline1 = line.split("(")
+                splitline2 = splitline1[1].split(")")
+                setting = splitline2[0].split(",")
+                formatted = []
+                for j in range(len(setting)):
+                    formatted.append(eval(setting[j]))
+                try:
+                    full_format = (formatted[0], formatted[1], formatted[2], formatted[3], formatted[4], formatted[5], formatted[6], formatted[7])
+                except:
+                    try:
+                        full_format = (formatted[0], formatted[1], formatted[2], formatted[3], formatted[4], formatted[5])
+                    except:
+                        full_format = (formatted[0], formatted[1])
+                type_settings.append(full_format)
+
+            elif "cs " in line: #setting containing scaling, position, and rotation data
+                splitline1 = line.split("(")
+                splitline2 = splitline1[1].split(")")
+                setting = splitline2[0].split(",")
+                formatted = []
+                for j in range(len(setting)):
+                    formatted.append(eval(setting[j]))
+                full_format = (formatted[0], formatted[1], formatted[2], formatted[3], formatted[4], formatted[5], formatted[6], formatted[7], formatted[8])
+                component_settings.append(full_format)
+
+            elif "ct " in line: #contains object type code
+                splitline = line.split("ct ")
+                splitline2 = splitline[1].split('\n')
+                component_type.append(int(splitline2[0]))
+
+            elif "cl " in line: #name to be used in drop down menu
+                splitline = line.split("cl ")
+                component_list.append(splitline[1])
+
+    #remakes dropdown menu
+    component_menu.destroy()
+    component_menu = tk.OptionMenu(UI, component_number, *component_list)
+    component_menu.place(x = 5, y = 120)
+
 def load_model(file):
     #loads data from input file
 
@@ -84,6 +148,12 @@ def load_model(file):
     global faces
     global rgb_list
     global rgb_index
+
+    #reads out the config, pass if it does not exist stops crashes on loading of obj files
+    try:
+        read_config()
+    except:
+        pass
 
     x_range = [0, 0]
     y_range = [0, 0]
@@ -659,6 +729,7 @@ canvas.bind("<ButtonRelease-1>", shift_released)
 #UI functions
 def close_app():
     #close button
+    save_config_file()
     root.destroy()
     UI.destroy()
 
@@ -700,12 +771,55 @@ def home():
     shift = [0, 0]
     total_shift = [0, 0]
 
+
+def save_config_file(): #writes variables to the config file
+
+    global component_settings
+    global type_settings
+    global component_type
+    global component_list
+
+    #creates the config file, deletes and remakes if already exists
+    input_filepath = path_in.get()
+    input_name = name_in.get()
+    config_name = input_filepath + "\\" + input_name + "_config.txt"
+
+    with open(config_name, 'w') as file:
+        
+        file.write("#basic settings\n") # geometry type specific info
+        for i in range(len(type_settings)):
+            text = "ts " + str(type_settings[i]) + "\n"
+            file.write(text)
+        file.write("\n")
+
+        file.write("#advanced settings\n") # scales, positions, rotations
+        for i in range(len(component_settings)):
+            text = "cs " + str(component_settings[i]) + "\n"
+            file.write(text)
+        file.write("\n")
+
+        file.write("#type setting\n") # what type of geometry object
+        for i in range(len(component_type)):
+            text = "ct " + str(component_type[i]) + "\n"
+            file.write(text)
+        file.write("\n")
+
+        file.write("#names\n") # names
+        for i in range(len(component_list)):
+            text = "cl " + str(component_list[i])
+            file.write(text)
+        file.write("\n")
+
+        
 def create_geometry():
     #adds each geometry feature to the obj file using geometryBuilder
     global component_list
     global component_type
     global type_settings
     global component_settings
+
+    #saves the config before creating geometry - ensures displayed geometry is saved 
+    save_config_file()
 
     input_filepath = path_in.get()
     input_name = name_in.get()
